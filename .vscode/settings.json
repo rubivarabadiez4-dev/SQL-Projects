@@ -19,6 +19,16 @@
             "name": "sql_course",
             "database": "sql_course",
             "username": "postgres"
+        },
+        {
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 5432,
+            "driver": "PostgreSQL",
+            "name": "amazon_ecommerce_analysis",
+            "database": "amazon_ecommerce_analysis",
+            "username": "postgres"
         }
     ]
 }
