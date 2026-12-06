@@ -46,7 +46,11 @@ This section will be the query results to answer the questions needed to provide
 
 First of all, data exploration followed by database creation using pgAdmin4 in order to properly store the data.
 
-![Top Paying Jobs](Assets/Datasets.png)
+![CSV Datasets](Assets/Datasets.png)
+
+Second, making snowflake schema to understand the connection between data relationship such as parent table and dimension table.
+
+![Lucid Snowflake Schema](Assets/Snowflake_schema.png)
 
 is necessary to import the data from csv file into the database.
 
