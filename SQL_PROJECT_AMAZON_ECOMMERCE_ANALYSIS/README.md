@@ -45,6 +45,7 @@ To analyze the amazon ecommerce data, I used the following tools:
 This section will be the query results to answer the questions needed to provide insights in the analysis.
 
 First of all, data exploration followed by database creation using pgAdmin4 in order to properly store the data.
+![Top Paying Jobs](Assets/Datasets.png)
  is necessary to import the data from csv file into the database.
 
 ```sql
