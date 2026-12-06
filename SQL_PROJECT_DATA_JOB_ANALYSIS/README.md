@@ -205,7 +205,7 @@ limit 25;
 ![Top Paying Jobs](Assets/Top_Paying_Jobs.png)
 
 2. For the skills, it is better to learn and develop SQL, Python, AWS, Azure and Spark since these skills are most in-demand as Data Engineer. The more demand means the higher chance of getting a job with these skills.
-![In Demand Skills](SQL_PROJECT_DATA_JOB_ANALYSIS\Assets\In_Demand_Skills.png)
+![In Demand Skills](Assets/In_Demand_Skills.png)
 
 3. Overall, when we talk about optimal (highest demand with high salary) these data suggests that proffesionals who combine Data Engineering, Cloud, DevOps, Distributed Systems skills tend to earn the highest salaries. Building experties in technologies like Kubernetes, Terraform, Docker, Pyspark, and Cloud databases appears to provide the strongest salary advantage.
-![Most Optimal Skills](SQL_PROJECT_DATA_JOB_ANALYSIS\Assets\Optimal_Skill.png)
+![Most Optimal Skills](Assets/Optimal_Skill.png)
