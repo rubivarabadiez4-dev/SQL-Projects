@@ -1,35 +1,52 @@
 # I. Introduction
-This is a data analysis to provide insights for a car sales. This project explores the in demand car in relationship to it's price and specifications.
+This is a data analysis to provide insights for an Amazon Ecommerce Sales. This project explores the in demand trend of products in relation to customer segmentation, product categories and it's top performing sellers.
 
 For SQL queries used, check all the files using the link:
-[Job_Analys](/SQL_PROJECT_CAR_SALES_JOB_ANALYSIS/sql/Car_Analyst/)
+[Product_Analysis](/SQL_PROJECT_AMAZON_ECOMMERCE_ANALYSIS/sql/)
 
 # II. Background
-The purpose for this analysis is to understand how price and demand changes depending on the car's properties and specifications.
+The purpose for this analysis is to understand the market demand in different product categories and to find a way to increase the sales and profit.
 
 ## Questions that is needed to answer to thoroughly investigate the data:
+In order to understand deeply the data, first analyzing the data in different branches such as customer related, product categories, seller performance and sales trend.
 
-1. What are the sales and average state prices in each state?
-2. What are the top models for each body type and for every maker?
-3. What are the top models for each body type and for every maker?
-4. What are the car model sold at higher price compared to its average selling price?
-5. What is the relationship of condition and odometer to the selling price and number of sales?
-6. Show the car details that is sold more than once.
-
+### Customer
+1. What is the customer with the highest average order value?
+2. Identify customers that has canceled orders.
+3. Identify repeating customers but ordered less than 3.
+4. Determine the top customers in terms of purchases by state.
+### Products
+1. What are the best product catergory by state in terms of sales?
+2. What are the best product in terms of sales?
+3. Identify products that has the highest cancelled rate.
+4. Identify the total sales for each product category.
+### Sellers
+1. Identify sellers that are inactive (no sold products within 6 months) and sort them out in terms of lowest sales.
+2. Determine the average delivery type for each sellers.
+3. Determine the longest shipping delays by sellers.
+4. Identify the top 10 sellers with their respective order status.
+### Order Status
+1. Determine the overall success rate of amazon ecommerce in terms of order status.
+### Trends
+1. Determine the monthly sales trend of amazon ecommerce.
+2. Determine the yearly sales trend of amazon ecommerce.
 
 # III. Tools Used
-To analyze the car sales data, I used the following tools:
+To analyze the amazon ecommerce data, I used the following tools:
 
-1. **SQL:** The core for data analysis, allowing me to query the database to obtain the needed insights.
-2. **POSTGRESQL:** The chosen database management system for handling the data.
-3. **VISUAL STUDIO CODE:** My chosen software to execute the queries from the database.
-4. **GIT & GITHUB:** Used as a platform to share my project specifically SQL scripts and queries needed for the project.
-5. **CHATGPT:** To use as quick ai tool for further analyzation and graphical representaion to the query result.
+1. **Lucid.app** A visual workspace to prepare data into snowflake schema.
+2. **SQL:** The core for data analysis, allowing me to query the database to obtain the needed insights.
+3. **POSTGRESQL:** The chosen database management system for handling the data.
+4. **VISUAL STUDIO CODE:** My chosen software to execute the queries from the database.
+5. **GIT & GITHUB:** Used as a platform to share my project specifically SQL scripts and queries needed for the project.
+6. **CHATGPT:** To use as quick ai tool for further analyzation and graphical representaion to the query result.
 
 # IV. Analysis
 This section will be the query results to answer the questions needed to provide insights in the analysis.
 
-First of all, creating table was necessary to import the data from csv file into the database.
+First of all, data exploration followed by database creation using pgAdmin4 in order to properly store the data.
+ is necessary to import the data from csv file into the database.
+
 ```sql
 create TABLE car_sales_data
 (
