@@ -202,7 +202,7 @@ limit 25;
 # VI. Conclusions & Insights
 
 1. In terms of top paying jobs, the best company to apply is Engtal, Durlston Partners, Twitch, Signify Technology and AI Startup. Within the top 10 companies are mostly tech companies which is a booming industry today.
-![Top Paying Jobs](SQL_PROJECT_DATA_JOB_ANALYSIS\Assets\Top_Paying_Jobs.png)
+![Top Paying Jobs](SQL_PROJECT_DATA_JOB_ANALYSIS/Assets/Top_Paying_Jobs.png)
 
 2. For the skills, it is better to learn and develop SQL, Python, AWS, Azure and Spark since these skills are most in-demand as Data Engineer. The more demand means the higher chance of getting a job with these skills.
 ![In Demand Skills](SQL_PROJECT_DATA_JOB_ANALYSIS\Assets\In_Demand_Skills.png)
