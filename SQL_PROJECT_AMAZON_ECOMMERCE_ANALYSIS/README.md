@@ -34,7 +34,7 @@ In order to understand deeply the data, first analyzing the data in different br
 # III. Tools Used
 To analyze the amazon ecommerce data, I used the following tools:
 
-1. **Lucid.app** A visual workspace to prepare data into snowflake schema.
+1. **LUCID.APP:** A visual workspace to prepare data into snowflake schema.
 2. **SQL:** The core for data analysis, allowing me to query the database to obtain the needed insights.
 3. **POSTGRESQL:** The chosen database management system for handling the data.
 4. **VISUAL STUDIO CODE:** My chosen software to execute the queries from the database.
