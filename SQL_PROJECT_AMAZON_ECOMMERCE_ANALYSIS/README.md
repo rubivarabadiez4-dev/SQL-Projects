@@ -52,7 +52,7 @@ Second, making snowflake schema to understand the connection between data relati
 
 ![Lucid Snowflake Schema](Assets/Snowflake_schema.png)
 
-Third, creating tables is necessary to import the data from csv file into the database.
+Third, creating tables is necessary to import the data from csv files into the database.
 
 ### Parent Tables
 ```sql
@@ -149,227 +149,411 @@ create table order_items
 );
 ```
 
+Next step would be answering questions to understand deeply the data in order to provide insights for the improvement of amazon ecommerce business.
 
-Second, data cleaning is needed in order to eliminate noise data that are not needed. It affects the insights since some of the data are incomplete.
-Creating view as a table in order not to affect the original data while querying to answer the questions needed.
-```sql
-create view car_data AS
-    SELECT
-        year,
-        make,
-        model,
-        trim,
-        initcap(body) as body,
-        transmission,
-        vin,
-        state,
-        condition,
-        odometer,
-        color,
-        interior,
-        seller,
-        mmr,
-        selling_price,
-        saledate,
-        cast(CASE
-            when SUBSTRING(saledate, 5, 3) = 'Jan' then 1
-            when SUBSTRING(saledate, 5, 3) = 'Feb' then 2
-            when SUBSTRING(saledate, 5, 3) = 'Mar' then 3
-            when SUBSTRING(saledate, 5, 3) = 'Apr' then 4
-            when SUBSTRING(saledate, 5, 3) = 'May' then 5
-            when SUBSTRING(saledate, 5, 3) = 'Jun' then 6
-            when SUBSTRING(saledate, 5, 3) = 'Jul' then 7
-            when SUBSTRING(saledate, 5, 3) = 'Aug' then 8
-            when SUBSTRING(saledate, 5, 3) = 'Sep' then 9
-            when SUBSTRING(saledate, 5, 3) = 'Oct' then 10
-            when SUBSTRING(saledate, 5, 3) = 'Nov' then 11
-            when SUBSTRING(saledate, 5, 3) = 'Dec' then 12
-        end as integer) as month_sale,
-        SUBSTRING(saledate, 12, 4) as year_sale,
-        SUBSTRING(saledate, 9, 2) as day_sale
-    FROM
-        car_sales_data
-    WHERE
-        body != 'Navitgation' AND
-        saledate is not null AND
-        condition is not null AND
-        odometer is not null;
-```
-
-
-### 1. What are the sales and average state prices in each state?
-To focus on what state in selling cars to generate higher income.
-
+### Customer
+### 1. What is the customer with the highest average order value?
 ```sql
 SELECT
-    state,
-    count(*) as total_sales,
-    sum(selling_price) as total,
-    round(avg(selling_price),0) as average_price,
-    round(sum(selling_price) / count(*),2) as state_average_order_value
+    c.customer_id,
+    count(o.order_id) as total_orders,
+    round(sum(price)::numeric,2) as total_sales,
+    round(sum(price)::numeric / count(o.order_id)::numeric,2)  as average_order_value
 FROM
-    car_data
+    customer as c
+INNER JOIN
+    orders as o
+on c.customer_id = o.customer_id
+INNER JOIN
+    order_items as oi
+on oi.order_id = o.order_id
 GROUP BY
-    state
+    c.customer_id
+having
+    count(o.order_id) > 5
 ORDER BY
-    state_average_order_value DESC;
+    average_order_value desc;
 ```
 
-
-### 2. What are the top models for each body type and for every maker?
-To focus on what type of cars that has high volume of sales.
-
-2.1 SQL
+### 2. Identify customers that has canceled orders.
 ```sql
 SELECT
-    make,
-    model,
-    count(*) as total_sales
+    c.customer_id,
+    c.customer_zip_code_prefix,
+    c.customer_city,
+    c.customer_state,
+    count(o.order_status) as total_orders_canceled
 FROM
-    car_data
+    customer as c
+INNER JOIN
+    orders as o on o.customer_id = c.customer_id
+WHERE
+    o.order_status = 'canceled'
 GROUP BY
-    make, model
+    c.customer_id
+ORDER BY
+    total_orders_canceled desc;
+```
+
+### 3. Identify repeating customers but ordered less than 3.
+```sql
+with less_orders as
+( 
+    SELECT
+        c.customer_id as customer_id,
+        count(oi.order_id) as total_orders,
+        min(o.order_approved_time) as first_order
+    FROM
+        customer as c
+    FULL JOIN
+        orders as o on o.customer_id = c.customer_id
+    FULL JOIN
+        order_items as oi on oi.order_id = o.order_id
+    GROUP BY
+        c.customer_id
+    HAVING
+        count(o.order_id) < 3
+)
+
+SELECT
+    lo.*,
+    c.customer_unique_id,
+    c.customer_city,
+    c.customer_state
+FROM
+    customer as c
+INNER JOIN
+    less_orders as lo on lo.customer_id = c.customer_id
+ORDER BY
+    lo.total_orders desc;
+```
+
+### 4. Determine the top customers in terms of purchases by state.
+```sql
+SELECT
+    *
+FROM
+(
+    SELECT
+        c.customer_id,
+        c.customer_state,
+        round(sum(oi.price)::numeric, 2) as total_purchase,
+        dense_rank() OVER(PARTITION BY c.customer_state ORDER BY sum(price) desc) as customer_rank_by_state
+    FROM
+        customer as c
+    INNER JOIN
+        orders as o on o.customer_id = c.customer_id
+    INNER JOIN
+        order_items as oi on oi.order_id = o.order_id
+    GROUP BY
+        c.customer_id, c.customer_state
+)
+WHERE
+    customer_rank_by_state <= 5;
+```
+
+### Products
+### 1. What are the best product catergory by state in terms of sales?
+```sql
+with best_selling AS
+(
+    SELECT
+        c.customer_state,
+        p.product_category_name,
+        round(sum(oi.price)::numeric, 2) as total_sales,
+        dense_rank() OVER(PARTITION BY c.customer_state ORDER BY round(sum(oi.price)::numeric, 2) desc) as selling_rank
+    FROM
+        customer as c
+    INNER JOIN
+        orders as o on o.customer_id = c.customer_id
+    INNER JOIN
+        order_items as oi on oi.order_id = o.order_id
+    INNER JOIN
+        products as p on p.product_id = oi.product_id
+    GROUP BY
+        c.customer_state, p.product_category_name
+    HAVING
+        p.product_category_name is not null
+    ORDER BY
+        c.customer_state
+)
+
+SELECT
+    *
+FROM
+    best_selling
+where
+    selling_rank <= 5;
+```
+
+### 2. What are the best product in terms of sales?
+```sql
+SELECT
+    p.product_id,
+    count(*) as total_sold,
+    round(sum(price)::numeric,2)::numeric as total_sales
+FROM
+    products as p
+INNER JOIN
+    order_items as oi
+on p.product_id=oi.product_id
+GROUP BY
+    p.product_id
+ORDER BY
+    total_sales DESC
+LIMIT 10;
+```
+
+### 3. Identify products that has the highest cancelled rate.
+```sql
+with top_3_cancelled_products as
+(
+    SELECT
+        *
+    FROM
+    (
+        SELECT
+            p.product_id,
+            count(o.order_id) as total_returned,
+            dense_rank() OVER(ORDER BY count(o.order_id) desc) as rank_returned
+        FROM
+            products as p
+        INNER JOIN
+            order_items as oi on oi.product_id = p.product_id
+        INNER JOIN
+            orders as o on o.order_id = oi.order_id
+        WHERE
+            o.order_status = 'canceled'
+        GROUP BY
+            p.product_id
+    )
+    WHERE rank_returned <= 3
+)
+
+SELECT
+    tcp.product_id,
+    tcp.total_returned,
+    count(o.order_id) as total_orders,
+    round(tcp.total_returned::numeric / count(o.order_id)::numeric * 100, 2) as percent_returned
+FROM
+    top_3_cancelled_products as tcp
+INNER JOIN
+    products as p on p.product_id = tcp.product_id
+INNER JOIN
+    order_items as oi on oi.product_id = p.product_id
+INNER JOIN
+    orders as o on o.order_id = oi.order_id
+GROUP BY
+    tcp.product_id, tcp.total_returned
+ORDER BY
+    percent_returned desc;
+```
+
+### 4. Identify the total sales for each product category.
+```sql
+SELECT
+    p.product_category_name as product_category,
+    round(sum(oi.price)::numeric,2) as total_sales,
+    round((sum(oi.price)::numeric / (SELECT sum(price)::numeric FROM order_items)) * 100,2) as percentage_contribution
+FROM
+    products as p
+INNER JOIN
+    order_items as oi on oi.product_id = p.product_id
+WHERE
+    p.product_category_name is not null
+GROUP BY
+    p.product_category_name
 ORDER BY
     total_sales desc;
 ```
 
-2.2 SQL
+### Sellers
+### 1. Identify sellers that are inactive (no sold products within 6 months) and sort them out in terms of lowest sales.
 ```sql
 SELECT
-    *
-FROM
+    max(order_approved_time)
+from
+    orders;
+
+with inactive_sellers as
+(
+    SELECT
+        *
+    FROM
     (
         SELECT
-            make,
-            model,
-            body,
-            count(*) as total_sales,
-            rank() OVER(PARTITION BY body ORDER BY count(*) desc) as body_rank
+            oi.seller_id,
+            o.order_approved_time,
+            '2018-09-03'::date - o.order_approved_time as difference
         FROM
-            car_data
+            order_items as oi
+        INNER JOIN
+            orders as o on o.order_id = oi.order_id
+    )
+    where
+        difference > 180
+    order BY
+        difference
+)
+
+SELECT
+    ins.seller_id,
+    round(sum(oi.price)::numeric, 2) as total_sales
+from
+    inactive_sellers as ins
+INNER JOIN
+    order_items as oi on oi.seller_id = ins.seller_id
+GROUp BY
+    ins.seller_id
+order BY
+    total_sales;
+```
+
+### 2. Determine the average delivery type for each sellers.
+```sql
+SELECT
+    oi.seller_id,
+    round(sum(price)::numeric, 2) as total_sales,
+    count(o.order_id) as total_orders,
+    round(avg(o.order_delivered_customer_date - o.order_approved_time), 0) as average_delivery_days,
+    CASE
+        when round(avg(o.order_delivered_customer_date - o.order_approved_time), 0) < 20 then 'Fast Delivery'
+        WHEN round(avg(o.order_delivered_customer_date - o.order_approved_time), 0) < 50 then 'Normal Delivery'
+        WHEN round(avg(o.order_delivered_customer_date - o.order_approved_time), 0) < 100 then 'Slow Delivery'
+        ELSE 'Slowest Delivery'
+    end as delivery_type
+FROM
+    order_items as oi
+INNER JOIN
+    orders as o on o.order_id = oi.order_id
+GROUP BY
+    oi.seller_id
+HAVING
+    round(avg(o.order_delivered_customer_date - o.order_approved_time), 0) is not null
+ORDER BY
+    average_delivery_days;
+```
+
+### 3. Determine the longest shipping delays by sellers.
+```sql
+SELECT
+    oi.seller_id,
+    o.order_status,
+    o.order_delivered_customer_date,
+    o.order_estimated_delivery_date,
+    o.order_estimated_delivery_date - o.order_delivered_customer_date as days_difference,
+    CASE
+        when o.order_estimated_delivery_date - o.order_delivered_customer_date < 0 then 'Delayed Shipping'
+        ELSE 'On Time Delivery'
+    end as Delivery_Status
+FROM
+    order_items as oi
+INNER JOIN
+    orders as o on o.order_id = oi.order_id
+WHERE
+    o.order_status not in ('shipped', 'unavailable', 'invoiced', 'created', 'approved', 'processing', 'canceled')
+ORDER BY
+    days_difference;
+```
+
+### 4. Identify the top 10 sellers with their respective order status.
+```sql
+with top_10_sellers as
+(
+    SELECT
+        *
+    FROM
+    (
+        SELECT
+            seller_id,
+            round(sum(price)::numeric, 2) as total_sales,
+            dense_rank() over(ORDER BY round(sum(price)::numeric, 2) desc) as sales_rank
+        FROM
+            order_items as oi
+        INNER JOIN
+            orders as o on o.order_id = oi.order_id
+        WHERE
+            o.order_status in ('delivered', 'canceled')
         GROUP BY
-            make, model, body
+            seller_id
         ORDER BY
-            body, total_sales desc
+            total_sales DESC
     )
+    WHERE
+        sales_rank <= 10
+)
+
+SELECT
+    ts.seller_id,
+    o.order_status,
+    count(order_status) as order_type,
+    round((count(order_status)::numeric / sum(count(order_status)::numeric) over(partition by ts.seller_id)) * 100, 2) as order_type_percentage
+FROM
+    top_10_sellers as ts
+INNER JOIN
+    order_items as oi on oi.seller_id = ts.seller_id
+INNER JOIN
+    orders as o on o.order_id = oi.order_id
 WHERE
-    body_rank <= 5
-ORDER BY
-    model;
-```
-
-
-### 3. What are the top models for each body type and for every maker?
-To focus on what month or season in selling cars to generate higher income.
-
-```sql
-SELECT
-    month_sale,
-    SUM(selling_price) AS total,
-    count(*) as total_number_sales,
-    round(avg(selling_price),0) as average_price
-FROM
-    car_data
+    o.order_status in ('delivered', 'canceled')
 GROUP BY
-    month_sale
-ORDER BY
-    total, total_number_sales;
+    ts.seller_id, o.order_status
+order BY
+    seller_id;
 ```
 
-
-### 4. What are the car model sold at higher price compared to its average selling price?
-To sell cars that has the highest ratio for higher average order value.
-
+### Order Status
+### 1. Determine the overall success rate of amazon ecommerce in terms of order status.
 ```sql
 SELECT
-    make,
-    model,
-    selling_price,
-    round(avg_price,0) as avg_price,
-    round(selling_price / avg_price,2) as sell_price_ratio
+    order_status,
+    count(*) as total,
+    round((count(*)::numeric / (SELECT count(order_id) FROM orders)::numeric) * 100,2) as percentage_status
 FROM
-    (
-    SELECT
-        make,
-        model,
-        selling_price,
-        avg(selling_price) over(PARTITION BY make, model) as avg_price
-    FROM
-        car_data
-    )
-WHERE
-    selling_price > avg_price
-ORDER BY
-    sell_price_ratio desc
-LIMIT 50;
-```
-
-
-### 5. What is the relationship of condition and odometer to the selling price and number of sales?
-To prioritize the selling of cars in relation to its condition and odometer.
-
-5.1 SQL
-```sql
-SELECT
-    CASE
-        when cast(condition as integer) between 0 and 10 then '0-10'
-        when cast(condition as integer) between 11 and 20 then '11-20'
-        when cast(condition as integer) between 21 and 30 then '21-30'
-        when cast(condition as integer) between 31 and 40 then '31-40'
-        when cast(condition as integer) between 41 and 50 then '41-50'
-    end as group_condition,
-    count(*) as total_sales,
-    round(avg(selling_price),0) as avg_price
-FROM
-    car_data
+    orders
 GROUP BY
-    group_condition
-ORDER BY
-    avg_price desc;
+    order_status
+order BY
+    percentage_status desc;
 ```
 
-5.2 SQL
+### Trends
+### 1. Determine the monthly sales trend of amazon ecommerce.
 ```sql
 SELECT
-    CASE
-        WHEN odometer BETWEEN 0 and 100000 then '0-100000'
-        WHEN odometer BETWEEN 100001 and 200000 then '100001-200000'
-        WHEN odometer BETWEEN 200001 and 300000 then '200001-300000'
-        WHEN odometer BETWEEN 300001 and 400000 then '300001-400000'
-        WHEN odometer BETWEEN 400001 and 500000 then '400001-500000'
-        WHEN odometer BETWEEN 500001 and 600000 then '500001-600000'
-        WHEN odometer BETWEEN 600001 and 700000 then '600001-700000'
-        WHEN odometer BETWEEN 700001 and 800000 then '700001-800000'
-        WHEN odometer BETWEEN 800001 and 900000 then '800001-900000'
-        WHEN odometer BETWEEN 900001 and 1000000 then '900001-1000000'
-    end as odometer_group,
-    round(avg(selling_price),0) as avg_price,
-    count(*) as total_sales
+    EXTRACT(year from o.order_approved_time) as year_sale,
+    EXTRACT(month from o.order_approved_time) as month_sale,
+    round(sum(oi.price)::numeric,2) as current_month_sales,
+    coalesce(lag(round(sum(oi.price)::numeric,2)) over(order by EXTRACT(year from o.order_approved_time), EXTRACT(month from o.order_approved_time)), 0) as previous_month_sales
 FROM
-    car_data
+    order_items as oi
+INNER JOIN
+    orders as o on o.order_id = oi.order_id
 GROUP BY
-    odometer_group;
+    year_sale, month_sale
+having
+    EXTRACT(month from o.order_approved_time) is not null and
+    EXTRACT(year from o.order_approved_time) is not null
+ORDER BY
+    YEAR_sale, month_sale;
 ```
 
-
-### 6. Show the car details that is sold more than once.
-To determine the brands that can be sold more than once.
-
+### 2. Determine the yearly sales trend of amazon ecommerce.
 ```sql
 SELECT
-    *
+    EXTRACT(year from o.order_approved_time) as year_sale,
+    round(sum(oi.price)::numeric, 2) as current_year_sale,
+    coalesce(lag(round(sum(oi.price)::numeric, 2)) over(order by round(sum(oi.price)::numeric, 2)), 0) as previous_year_sale,
+    round(((round(sum(oi.price)::numeric, 2) - lag(round(sum(oi.price)::numeric, 2)) over(order by round(sum(oi.price)::numeric, 2))) / (lag(round(sum(oi.price)::numeric, 2)) over(order by round(sum(oi.price)::numeric, 2)))) * 100, 2) as percent_change,
+    count(o.order_id) as current_year_orders
 FROM
-    (
-    SELECT
-        *,
-        count(*) OVER(PARTITION BY vin) as total_unique_sale
-    FROM
-        car_data
-    )
-WHERE
-    total_unique_sale > 3
-ORDER BY
-    total_unique_sale desc;
+    order_items as oi
+INNER JOIN
+    orders as o on o.order_id  = oi.order_id
+GROUP BY
+    year_sale
+HAVING
+    EXTRACT(year from o.order_approved_time) is not null;
 ```
 
 # V. What I Learned
