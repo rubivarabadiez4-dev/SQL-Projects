@@ -34,7 +34,7 @@ create table orders
     constraint orders_fk_customer_id foreign key (customer_id) references customer(customer_id)
 );
 
---Child Table
+--Dimension Table
 create table geolocation
 (
     customer_zip_code_prefix int,

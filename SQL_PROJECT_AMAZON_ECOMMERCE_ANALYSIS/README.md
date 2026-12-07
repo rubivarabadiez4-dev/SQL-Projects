@@ -52,29 +52,103 @@ Second, making snowflake schema to understand the connection between data relati
 
 ![Lucid Snowflake Schema](Assets/Snowflake_schema.png)
 
-is necessary to import the data from csv file into the database.
+Third, creating tables is necessary to import the data from csv file into the database.
 
+### Parent Tables
 ```sql
-create TABLE car_sales_data
+create table products
 (
-    year int,
-    make text,
-    model text,
-    trim text,
-    body text,
-    transmission text,
-    vin text,
-    state text,
-    condition text,
-    odometer int,
-    color text,
-    interior text,
-    seller text,
-    mmr int,
-    selling_price int,
-    saledate text
+    product_id VARCHAR(50) primary key,
+    product_category_name VARCHAR(50),
+    product_name_length int,
+    product_description_length int,
+    product_photos_qty int,
+    product_weight_g int,
+    product_length_cm int,
+    product_height_cm int,
+    product_width_cm int
 );
 ```
+
+```sql
+CREATE TABLE customer
+(
+    customer_id VARCHAR(50) primary key,
+    customer_unique_id VARCHAR(50),
+    customer_zip_code_prefix int,
+    customer_city VARCHAR(50),
+    customer_state VARCHAR(10)
+);
+```
+
+```sql
+create table orders
+(
+    order_id VARCHAR(50) primary key,
+    customer_id VARCHAR(50),
+    order_status VARCHAR(20),
+    order_purchase_timestamp date,
+    order_approved_time date,
+    order_delivered_carrier_date date,
+    order_delivered_customer_date date,
+    order_estimated_delivery_date date,
+    constraint orders_fk_customer_id foreign key (customer_id) references customer(customer_id)
+);
+```
+
+### Dimension Tables
+```sql
+create table geolocation
+(
+    customer_zip_code_prefix int,
+    geolocation_lat float,
+    geolocation_lng float,
+    geolocation_city VARCHAR(50),
+    geolocation_state VARCHAR(10)
+);
+```
+
+```sql
+create table reviews
+(
+    review_id VARCHAR(50),
+    order_id VARCHAR(50),
+    review_score int,
+    review_comment_title text,
+    review_comment_message text,
+    review_creation_date date,
+    review_answer_timestamp date,
+    constraint reviews_fk_order_id foreign key (order_id) references orders(order_id)
+);
+```
+
+```sql
+CREATE TABLE payments
+(
+    order_id VARCHAR(50),
+    payment_sequential int,
+    payment_type VARCHAR(30),
+    payment_installments int,
+    payment_value float,
+    constraint payments_fk_order_id foreign key (order_id) references orders(order_id)
+);
+```
+
+```sql
+create table order_items
+(
+    order_id VARCHAR(50),
+    order_item_id int,
+    product_id VARCHAR(50),
+    seller_id VARCHAR(50),
+    shipping_limit_date date,
+    price float,
+    freight_value float,
+    constraint order_items_fk_order_id foreign key (order_id) references orders(order_id),
+    constraint order_items_fk_product_id foreign key (product_id) references products(product_id)
+);
+```
+
 
 Second, data cleaning is needed in order to eliminate noise data that are not needed. It affects the insights since some of the data are incomplete.
 Creating view as a table in order not to affect the original data while querying to answer the questions needed.
