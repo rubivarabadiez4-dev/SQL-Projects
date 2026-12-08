@@ -152,7 +152,7 @@ create table order_items
 Next step would be answering questions to understand deeply the data in order to provide insights for the improvement of amazon ecommerce business.
 
 ### Customer
-### 1. What is the customer with the highest average order value?
+#### 1. What is the customer with the highest average order value?
 ```sql
 SELECT
     c.customer_id,
@@ -175,7 +175,7 @@ ORDER BY
     average_order_value desc;
 ```
 
-### 2. Identify customers that has canceled orders.
+#### 2. Identify customers that has canceled orders.
 ```sql
 SELECT
     c.customer_id,
@@ -195,7 +195,7 @@ ORDER BY
     total_orders_canceled desc;
 ```
 
-### 3. Identify repeating customers but ordered less than 3.
+#### 3. Identify repeating customers but ordered less than 3.
 ```sql
 with less_orders as
 ( 
@@ -228,7 +228,7 @@ ORDER BY
     lo.total_orders desc;
 ```
 
-### 4. Determine the top customers in terms of purchases by state.
+#### 4. Determine the top customers in terms of purchases by state.
 ```sql
 SELECT
     *
@@ -253,7 +253,7 @@ WHERE
 ```
 
 ### Products
-### 1. What are the best product catergory by state in terms of sales?
+#### 1. What are the best product catergory by state in terms of sales?
 ```sql
 with best_selling AS
 (
@@ -286,7 +286,7 @@ where
     selling_rank <= 5;
 ```
 
-### 2. What are the best product in terms of sales?
+#### 2. What are the best product in terms of sales?
 ```sql
 SELECT
     p.product_id,
@@ -304,7 +304,7 @@ ORDER BY
 LIMIT 10;
 ```
 
-### 3. Identify products that has the highest cancelled rate.
+#### 3. Identify products that has the highest cancelled rate.
 ```sql
 with top_3_cancelled_products as
 (
@@ -349,7 +349,7 @@ ORDER BY
     percent_returned desc;
 ```
 
-### 4. Identify the total sales for each product category.
+#### 4. Identify the total sales for each product category.
 ```sql
 SELECT
     p.product_category_name as product_category,
@@ -368,7 +368,7 @@ ORDER BY
 ```
 
 ### Sellers
-### 1. Identify sellers that are inactive (no sold products within 6 months) and sort them out in terms of lowest sales.
+#### 1. Identify sellers that are inactive (no sold products within 6 months) and sort them out in terms of lowest sales.
 ```sql
 SELECT
     max(order_approved_time)
@@ -409,7 +409,7 @@ order BY
     total_sales;
 ```
 
-### 2. Determine the average delivery type for each sellers.
+#### 2. Determine the average delivery type for each sellers.
 ```sql
 SELECT
     oi.seller_id,
@@ -434,7 +434,7 @@ ORDER BY
     average_delivery_days;
 ```
 
-### 3. Determine the longest shipping delays by sellers.
+#### 3. Determine the longest shipping delays by sellers.
 ```sql
 SELECT
     oi.seller_id,
@@ -456,7 +456,7 @@ ORDER BY
     days_difference;
 ```
 
-### 4. Identify the top 10 sellers with their respective order status.
+#### 4. Identify the top 10 sellers with their respective order status.
 ```sql
 with top_10_sellers as
 (
@@ -503,7 +503,7 @@ order BY
 ```
 
 ### Order Status
-### 1. Determine the overall success rate of amazon ecommerce in terms of order status.
+#### 1. Determine the overall delivery success rate of amazon ecommerce in terms of order status.
 ```sql
 SELECT
     order_status,
@@ -518,7 +518,7 @@ order BY
 ```
 
 ### Trends
-### 1. Determine the monthly sales trend of amazon ecommerce.
+#### 1. Determine the monthly sales trend of amazon ecommerce.
 ```sql
 SELECT
     EXTRACT(year from o.order_approved_time) as year_sale,
@@ -538,7 +538,7 @@ ORDER BY
     YEAR_sale, month_sale;
 ```
 
-### 2. Determine the yearly sales trend of amazon ecommerce.
+#### 2. Determine the yearly sales trend of amazon ecommerce.
 ```sql
 SELECT
     EXTRACT(year from o.order_approved_time) as year_sale,
