@@ -17,9 +17,10 @@ In order to understand deeply the data, first analyzing the data in different br
 4. Determine the top customers in terms of purchases by state.
 ### Products
 1. What are the best product catergory by state in terms of sales?
-2. What are the best product in terms of sales?
-3. Identify products that has the highest cancelled rate.
-4. Identify the total sales for each product category.
+2. Identify the total sales and orders for each product category.
+3. What are the best product in terms of sales?
+4. Identify products that has the highest cancelled rate.
+
 ### Sellers
 1. Identify sellers that are inactive (no sold products within 6 months) and sort them out in terms of lowest sales.
 2. Determine the average delivery type for each sellers.
@@ -286,25 +287,46 @@ where
     selling_rank <= 5;
 ```
 
-#### 2. What are the best product in terms of sales?
+#### 2. Identify the total sales and orders for each product category.
+```sql
+SELECT
+    p.product_category_name as product_category,
+    round(sum(oi.price)::numeric,2) as total_sales,
+    count(o.order_id) as total_orders,
+    round((sum(oi.price)::numeric / (SELECT sum(price)::numeric FROM order_items)) * 100,2) as percentage_contribution
+FROM
+    products as p
+INNER JOIN
+    order_items as oi on oi.product_id = p.product_id
+INNER JOIN
+    orders as o on o.order_id = oi.order_id
+WHERE
+    p.product_category_name is not null
+GROUP BY
+    p.product_category_name
+ORDER BY
+    total_sales desc;
+```
+
+#### 3. What are the best product in terms of sales?
 ```sql
 SELECT
     p.product_id,
+    p.product_category_name,
     count(*) as total_sold,
     round(sum(price)::numeric,2)::numeric as total_sales
 FROM
     products as p
 INNER JOIN
-    order_items as oi
-on p.product_id=oi.product_id
+    order_items as oi on p.product_id=oi.product_id
 GROUP BY
-    p.product_id
+    p.product_id, p.product_category_name
 ORDER BY
     total_sales DESC
 LIMIT 10;
 ```
 
-#### 3. Identify products that has the highest cancelled rate.
+#### 4. Identify products that has the highest cancelled rate.
 ```sql
 with top_3_cancelled_products as
 (
@@ -314,6 +336,7 @@ with top_3_cancelled_products as
     (
         SELECT
             p.product_id,
+            p.product_category_name,
             count(o.order_id) as total_returned,
             dense_rank() OVER(ORDER BY count(o.order_id) desc) as rank_returned
         FROM
@@ -325,13 +348,14 @@ with top_3_cancelled_products as
         WHERE
             o.order_status = 'canceled'
         GROUP BY
-            p.product_id
+            p.product_id, p.product_category_name
     )
     WHERE rank_returned <= 3
 )
 
 SELECT
     tcp.product_id,
+    tcp.product_category_name,
     tcp.total_returned,
     count(o.order_id) as total_orders,
     round(tcp.total_returned::numeric / count(o.order_id)::numeric * 100, 2) as percent_returned
@@ -344,27 +368,35 @@ INNER JOIN
 INNER JOIN
     orders as o on o.order_id = oi.order_id
 GROUP BY
-    tcp.product_id, tcp.total_returned
+    tcp.product_id, tcp.product_category_name, tcp.total_returned
 ORDER BY
     percent_returned desc;
 ```
-
-#### 4. Identify the total sales for each product category.
+Additional query to identify the reviews from the products that has the highest cancelled rate.
 ```sql
 SELECT
-    p.product_category_name as product_category,
-    round(sum(oi.price)::numeric,2) as total_sales,
-    round((sum(oi.price)::numeric / (SELECT sum(price)::numeric FROM order_items)) * 100,2) as percentage_contribution
+    p.product_id,
+    r.review_comment_message
 FROM
     products as p
 INNER JOIN
     order_items as oi on oi.product_id = p.product_id
+INNER JOIN
+    orders as o on o.order_id = oi.order_id
+INNER JOIN
+    reviews as r on r.order_id = o.order_id
 WHERE
-    p.product_category_name is not null
-GROUP BY
-    p.product_category_name
+    p.product_id IN
+    ('ee54bc9ad38ada9c4692f91362601c9e', '7d4f932dd4fa16256c20de073329eacc',
+    '3db0b74faf0d26a6b252528659d6b849', 'ed08ea04c92f5f434c2362f7310fb328'
+    '59c6d60f81179f563785a48de25532b9', '8397dc503d1a0c2ac7422701884de5a6',
+    'c3a52053718435a35e070b991ff546ec', '3ea32f63a6aaf8d467e543dedf434ee7',
+    '99b4367cf2228c8a86922a0649bee6b8', '5c3eaf54e8ee5d5378765ff16df7640b',
+    '66b1f09e746c05761bcaccf6339bde8d', '1c42962612d557f85753b24c2b97070f',
+    '75f3ef6a5cb0f2d5aeef15925f0ccf69', '49f19939bc5c8639e06c36d3bf01ee98',
+    '1b43b0a6105ffaa6dae01356daec2657')
 ORDER BY
-    total_sales desc;
+    p.product_id;
 ```
 
 ### Sellers
@@ -557,12 +589,41 @@ HAVING
 ```
 
 # V. What I Learned
-1. Enhance my skill into an advance level specially in querying data from the database. This also includes cleaning of the raw data.
-2. Mastering my sql skills specially in data definition language (creating tableds), subquery and window functions.
-3. Develop new skill through git and github by showing my projects into the public.
+1. Develop new skill in terms of building data relationship in between parent table and dimension tables using lucid.app by making snowflake schema.
+2. Improve my Data Definition Language by creating tables inside the database and implementing primary and foreign keys for data integrity, to uniquely identify records, build table relationships and speeding up queries.
+3. Mastering the sql core concepts related to aggregations, group by, having, order, multiple joins, timestamp calculations, coalesce, window functions, subqueries and cte's.
 4. Improve my critical thinking skills through giving insights base on queried data.
 
 # VI. Conclusions & Insights
+## Customer
+In terms of customer, 1617b1357756262bfa56ab541c47bc16 has the highest accumulated purchases of 13440 with an average order value of 1680.
+This customer's address is located at RJ state. There is no abnormality for the customer in relation to cancelled orders even
+their state's location as most of the customers with canceled orders has only 1. However, 97154 out of 99441 unique customers
+or around 97.7% has only ordered less than 3. This means that most of the customers are not repeating customers. In order to analyze deeply
+these data, then cohort analysis is needed to observe the behavior of these customers across their lifecycle.
+
+## Products
+The best product category is health beauty as it always ranks within the top 5 product category for all the state and most of it is top 1
+in terms of total sales. This also proves to the amazon ecommerce business in which health beauty ranks 1 to the total sales with a 9.26%
+sales contribution and ranks 2 to the total orders. For the product id, top 1 and 2 of the products in terms of total sales still belong
+to health beauty.
+
+By ranking the products that has the most cancelled products, 15 were list down that belongs to the top 3.
+Out of 15 products, there are 11 products that has 100% returned rate that belongs to different product category. Using additional
+query to link down those products to the customer feedbacks and reviews, these are the reasons of cancellation:
+1. Delay: 10 Counts
+2. Unresponsive Seller: 9 Counts
+3. No Product: 6 Counts
+4. Auto Cancelled Orders: 5 Counts
+5. Lacking Items: 2 Counts
+6. No Stock: 2 Counts
+7. Wrong & Damage Item: 1 Count
+By reducing these factors, cancelled orders will be reduce while increasing the profit. As profit or sales are inversely proportional to
+the cancelled orders.
+
+## Sellers
+
+
 
 There are different factors affecting price of cars. In order to maximize sales and income, the following factors should be considered:
 
