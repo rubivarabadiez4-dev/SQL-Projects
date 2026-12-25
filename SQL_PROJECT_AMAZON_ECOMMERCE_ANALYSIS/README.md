@@ -603,7 +603,7 @@ In terms of customer, 1617b1357756262bfa56ab541c47bc16 has the highest accumulat
 This customer's address is located at RJ state. There is no abnormality for the customer in relation to cancelled orders even
 their state's location as most of the customers with canceled orders has only 1. However, 97154 out of 99441 unique customers
 or around 97.7% has only ordered less than 3. This means that most of the customers are not repeating customers. In order to analyze deeply
-these data, then cohort analysis is needed to observe the behavior of these customers across their lifecycle.
+these data, cohort analysis is needed to observe the behavior of these customers across their lifecycle.
 
 ## Products
 The best product category is health beauty as it always ranks within the top 5 product category for all the state and most of it is top 1
@@ -625,25 +625,13 @@ By reducing these factors, cancelled orders will be reduce while increasing the 
 the cancelled orders.
 
 ## Sellers
+Most of the sellers were inactive, in fact 2082 out of 3095 unique sellers are inactive (Sellers that did not sold a product for more than 180 days from the sold product of all the sellers).
+This accounts of around 67.27% inactive sellers and this is an alarming number for an ecommerce business. The acceptable inactive sellers should be less than 50%.
+
+Groups or buckets are made to group sellers depending on their delivery types. Slow delivery sellers makes up of 0.27% which has an average of 100 days deliver difference from the day of order approval. While 7264 out of 110189 ordered made was delayed for atleast 1 day or accumulated delayed of 6.59%. These numbers were acceptable for an ecommerce business. For the top performing sellers in terms of sales, they have a delivery delayed rate of less than 0.2% which is an ideal for an ecommerce business.
+
+## Order Status:
 
 
+### Trends:
 
-There are different factors affecting price of cars. In order to maximize sales and income, the following factors should be considered:
-
-### State:
-Volume alone or average price alone can't be considered as main driving factor to focus on a specific state. For example, FL has the highest volume however it's average price was only rank 14. In average price, ON is the highest but rank 26 on volume. This means that increasing the volume and average price for these factor can increase the profit. As of now, the best state that should maintain it's sales are PA, IL and TN due to it's high volume and high average price of cars.
-
-### Make & Model:
-The top 3 highest selling maker of cars are Ford, Nissan and Toyota. It implies that the stocks of these cars should maintain a high level in order to maintain the sales that provide high profit.
-
-### Seasonality:
-The best months months in terms of sales are early of months of the year (January & February) and mid year (May & June). This is possibly due to the holiday promotions and mid-year promotions. In order to increase the sales for the rest of the year, strategic technique should be followed in the same way of early year and mid-year.
-
-### Higher Price Than Average:
-The highest sell-price ratio is Ford which is about 16x to it's average price even Ford is not a luxury brand. A high ratio doesn't mean a luxury brand. One thing is for sure, the buyers are more interested to the reliable brands which is also supports to the one of the highest selling maker.
-
-### Condition & Mileage:
-Base on condition and mileage, mileage has more clear trend to the average price and total sales. The queried result shows that buyers are more interested with low mileage and are willing to pay higher price for these cars. We can also conclude that selling should focus on brand new cars compared to second hand ones which has already accumulated mileage.
-
-### Reselling:
-Using vehicle identification number to determine the cars that are sold more than once. The data shows that cars that are sold more that 3x are mostly luxury cars. Out of 7, 5 are luxury maker and model which accounts of 71%. This means that reselling of luxury cars has higher volume compared to ordinary one.
