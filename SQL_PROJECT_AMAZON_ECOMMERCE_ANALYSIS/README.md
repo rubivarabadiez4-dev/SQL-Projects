@@ -401,12 +401,15 @@ ORDER BY
 
 ### Sellers
 #### 1. Identify sellers that are inactive (no sold products within 6 months) and sort them out in terms of lowest sales.
+Initial query to identify the latest ordered date of all products.
 ```sql
 SELECT
     max(order_approved_time)
 from
     orders;
+```
 
+```sql
 with inactive_sellers as
 (
     SELECT
@@ -590,9 +593,9 @@ HAVING
 
 # V. What I Learned
 1. Develop new skill in terms of building data relationship in between parent table and dimension tables using lucid.app by making snowflake schema.
-2. Improve my Data Definition Language by creating tables inside the database and implementing primary and foreign keys for data integrity, to uniquely identify records, build table relationships and speeding up queries.
+2. Improve my Data Definition Language by creating tables inside the database and implementing primary and foreign keys for data integrity, to uniquely identify records, build table relationships and speed up queries.
 3. Mastering the sql core concepts related to aggregations, group by, having, order, multiple joins, timestamp calculations, coalesce, window functions, subqueries and cte's.
-4. Improve my critical thinking skills through giving insights base on queried data.
+4. Improve my critical thinking skills by giving insights base on queried data.
 
 # VI. Conclusions & Insights
 ## Customer
