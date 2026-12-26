@@ -633,7 +633,7 @@ Groups or buckets are made to group sellers depending on their delivery types. S
 ## Order Status:
 The overall order fulfillment performance of ecommerce business is high that roughly 97.02% were successfully delivered and only 0.63% were only cancelled. This also means the delivery process of the business is generally effective.
 
-![Order Breakdown](Order Breakdown.png)
+![Order Breakdown](Order_Breakdown.png)
 
 ## Trends:
 
