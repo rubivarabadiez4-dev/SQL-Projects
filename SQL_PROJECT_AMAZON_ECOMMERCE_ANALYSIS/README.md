@@ -631,7 +631,9 @@ This accounts of around 67.27% inactive sellers and this is an alarming number f
 Groups or buckets are made to group sellers depending on their delivery types. Slow delivery sellers makes up of 0.27% which has an average of 100 days deliver difference from the day of order approval. While 7264 out of 110189 ordered made was delayed for atleast 1 day or accumulated delayed of 6.59%. These numbers were acceptable for an ecommerce business. For the top performing sellers in terms of sales, they have a delivery delayed rate of less than 0.2% which is an ideal for an ecommerce business.
 
 ## Order Status:
+The overall order fulfillment performance of ecommerce business is high that roughly 97.02% were successfully delivered and only 0.63% were only cancelled. This also means the delivery process of the business is generally effective.
 
+![Order Breakdown](Order Breakdown.jpg)
 
-### Trends:
+## Trends:
 
